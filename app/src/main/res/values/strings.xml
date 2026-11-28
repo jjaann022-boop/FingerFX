@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FingerFX</string>
-    <string name="service_desc">Used only to show an animation over the screen when you unlock your phone. It does not read screen content or send any data.</string>
+    <string name="service_desc">Used only to show an animation over the screen when you unlock your phone. If you turn on Fingerprint only, it also checks the locked screen for a PIN, pattern or password pad. It does not save screen content or send any data.</string>
 </resources>

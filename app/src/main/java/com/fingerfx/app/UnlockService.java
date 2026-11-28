@@ -10,6 +10,7 @@ import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -21,15 +22,17 @@ public class UnlockService extends AccessibilityService {
     private boolean registered;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastPlay;
-    private int polls;
+    private final CredentialDetector credentials = new CredentialDetector();
+    private static boolean crashLogger;
 
     // Backup detector: after the screen turns on, watch for the lock screen to go away,
     // in case USER_PRESENT arrives late or not at all.
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             KeyguardManager km = getSystemService(KeyguardManager.class);
-            if (!km.isKeyguardLocked()) unlocked();
-            else if (++polls < 600) handler.postDelayed(this, 100);
+            if (!km.isKeyguardLocked()) { unlocked(); return; }
+            if (new Prefs(UnlockService.this).fingerprintOnly()) credentials.scan(UnlockService.this);
+            if (getSystemService(PowerManager.class).isInteractive()) handler.postDelayed(this, 150);
         }
     };
 
@@ -38,8 +41,15 @@ public class UnlockService extends AccessibilityService {
         long now = SystemClock.elapsedRealtime();
         if (lastPlay != 0 && now - lastPlay < 2500) return;   // both detectors fired
         lastPlay = now;
-        new Prefs(this).unlockSeen();
-        play();
+        Prefs p = new Prefs(this);
+        p.unlockSeen();
+        boolean typed = credentials.seen, readable = credentials.readable;
+        credentials.reset();
+        if (p.fingerprintOnly()) {
+            if (typed) { p.log("Skipped: PIN/pattern screen was shown"); return; }
+            play();
+            if (!readable) p.log("Played, but the lock screen could not be read");
+        } else play();
     }
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -48,11 +58,11 @@ public class UnlockService extends AccessibilityService {
             if (Intent.ACTION_USER_PRESENT.equals(action)) unlocked();
             else if (Intent.ACTION_SCREEN_ON.equals(action)) {
                 handler.removeCallbacks(poll);
-                polls = 0;
                 if (getSystemService(KeyguardManager.class).isKeyguardLocked()) handler.post(poll);
             } else if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 handler.removeCallbacks(poll);
                 lastPlay = 0;
+                credentials.reset();
                 remove();
             }
         }
@@ -60,6 +70,7 @@ public class UnlockService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        logCrashes();
         KeepAliveService.start(this);
         if (registered) return;
         IntentFilter f = new IntentFilter(Intent.ACTION_USER_PRESENT);
@@ -69,6 +80,18 @@ public class UnlockService extends AccessibilityService {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_EXPORTED);
         else registerReceiver(receiver, f);
         registered = true;
+    }
+
+    /** Records why the service process died, so it shows up in the app's settings page. */
+    private void logCrashes() {
+        if (crashLogger) return;
+        crashLogger = true;
+        final Context app = getApplicationContext();
+        final Thread.UncaughtExceptionHandler next = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            new Prefs(app).crash(error.toString());
+            if (next != null) next.uncaughtException(thread, error);
+        });
     }
 
     private void play() {

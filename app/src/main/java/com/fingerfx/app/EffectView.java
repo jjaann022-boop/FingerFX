@@ -50,6 +50,9 @@ class EffectView extends View {
         else if (rot == Surface.ROTATION_270) { x = (1 - v) * w; y = u * h;       angle = u == 1 ? -90 : 90; }
         else if (rot == Surface.ROTATION_180) { x = (1 - u) * w; y = (1 - v) * h; angle = u == 1 ? 0 : 180; }
         else                                  { x = u * w;       y = v * h;       angle = u == 1 ? 180 : 0; }
-        fx.draw(c, id, t, x, y, angle, w, h);
+        int saved = c.save();
+        try { fx.draw(c, id, t, x, y, angle, w, h); }
+        catch (RuntimeException e) { prefs.crash("Effect " + (id + 1) + ": " + e); }
+        finally { c.restoreToCount(saved); }
     }
 }

@@ -78,7 +78,18 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            { askingPermission = true; requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); }
+    }
+
+    private boolean askingPermission;
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (!askingPermission) finishAndRemoveTask();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        askingPermission = false;
     }
 
     @Override protected void onResume() {
@@ -97,7 +108,7 @@ public class MainActivity extends Activity {
                 ? "Battery: unrestricted ✓" : "Allow background activity");
         long t = applied.lastUnlock();
         diagText.setText("Last unlock detected: " + (t == 0 ? "never" : DateFormat.format("MMM d, HH:mm:ss", t))
-                + "\nLast result: " + applied.lastMessage());
+                + "\nLast result: " + applied.lastMessage() + "\nLast error: " + applied.lastCrash());
     }
 
     @SuppressWarnings("deprecation")   // still reports this app's own services, in any process
@@ -251,6 +262,9 @@ public class MainActivity extends Activity {
         toggle(general, "Effect on unlock", "enabled", draft.enabled());
         randomSwitch = toggle(general, "Random effect every time", "random", draft.random());
         toggle(general, "Haptic tap", "haptic", draft.haptic());
+        toggle(general, "Fingerprint only (beta)", "fponly", draft.fingerprintOnly());
+        general.addView(label("Skips the effect when the PIN, pattern or password screen appeared before unlocking. "
+                + "Face unlock still shows it.", 12, MUTED, false));
 
         LinearLayout color = section(page, "Color");
         LinearLayout dots = new LinearLayout(this);
@@ -324,8 +338,10 @@ public class MainActivity extends Activity {
         applyButton.setOnClickListener(v -> {
             applied.copyFrom(draft);
             refreshSelection();
-            Toast.makeText(this, serviceAllowed() ? "Applied. Lock and unlock to see it"
+            boolean ready = serviceAllowed();
+            Toast.makeText(getApplicationContext(), ready ? "Applied. Lock and unlock to see it"
                     : "Saved. Now enable the service at the top", Toast.LENGTH_LONG).show();
+            if (ready) finishAndRemoveTask();   // close cleanly, nothing left to swipe away
         });
         row.addView(applyButton, margins(0, dp(50), 10, 0, 0, 0));
         ((LinearLayout.LayoutParams) applyButton.getLayoutParams()).weight = 1.6f;
@@ -359,7 +375,7 @@ public class MainActivity extends Activity {
     }
 
     private void open(Intent i) {
-        try { startActivity(i); }
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)); }
         catch (RuntimeException e) { Toast.makeText(this, "Open this from system Settings", Toast.LENGTH_LONG).show(); }
     }
 

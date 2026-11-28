@@ -21,6 +21,7 @@ class Prefs {
     boolean enabled()  { return s.getBoolean("enabled", true); }
     boolean random()   { return s.getBoolean("random", false); }
     boolean left()     { return s.getBoolean("left", false); }
+    boolean fingerprintOnly() { return s.getBoolean("fponly", false); }
     boolean haptic()   { return s.getBoolean("haptic", false); }
     int effect()       { return Math.max(0, Math.min(s.getInt("effect", 0), Effects.NAMES.length - 1)); }
     int color()        { return s.getInt("color", 0); }
@@ -35,7 +36,7 @@ class Prefs {
     void copyFrom(Prefs other) { s.copyFrom(other.s); }
 
     boolean sameAs(Prefs o) {
-        return enabled() == o.enabled() && random() == o.random() && left() == o.left() && haptic() == o.haptic()
+        return fingerprintOnly() == o.fingerprintOnly() && enabled() == o.enabled() && random() == o.random() && left() == o.left() && haptic() == o.haptic()
                 && effect() == o.effect() && color() == o.color() && position() == o.position()
                 && size() == o.size() && duration() == o.duration();
     }
@@ -44,6 +45,9 @@ class Prefs {
     long lastUnlock()      { return diag().getLong("unlock", 0); }
     void log(String msg)   { diag().put("msg", msg); }
     String lastMessage()   { return diag().get("msg", "-"); }
+
+    void crash(String why) { diag().put("crash", why); }
+    String lastCrash()     { return diag().get("crash", "none"); }
 
     int pickEffect() { return random() ? new Random().nextInt(Effects.NAMES.length) : effect(); }
 
