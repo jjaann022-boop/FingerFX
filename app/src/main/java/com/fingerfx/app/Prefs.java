@@ -28,8 +28,8 @@ class Prefs {
     int size()         { return s.getInt("size", 100); }     // %
     int duration()     { return s.getInt("dur", 1300); }     // ms
 
-    void put(String k, boolean v) { s.edit().putBoolean(k, v).apply(); }
-    void put(String k, int v)     { s.edit().putInt(k, v).apply(); }
+    void put(String k, boolean v) { s.put(k, v); }
+    void put(String k, int v)     { s.put(k, v); }
 
     /** Replace every value here with the values from another store. */
     void copyFrom(Prefs other) { s.copyFrom(other.s); }
