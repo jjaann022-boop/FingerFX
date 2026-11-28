@@ -20,12 +20,12 @@ class Effects {
         "Pixels", "Dot Matrix", "Code Rain", "Glitch", "Sound Wave", "Equalizer",
         "Sine Waves", "Glowing Print", "Triangles", "Petals", "Blossom", "Diamond",
         "Flames", "Color Smoke", "Iris", "Star Pulse", "Neural Net", "Cracked Glass",
-        "Water Waves",
+        "Water Waves", "Glass Ripple",
     };
 
     static final String[] CATEGORIES = {"Liquid", "Rings", "Light", "Particles", "Energy", "Space", "Digital", "Nature"};
     static final int[][] CATEGORY_ITEMS = {
-        {60, 0, 1, 2, 3, 4, 5},
+        {61, 60, 0, 1, 2, 3, 4, 5},
         {6, 7, 8, 9, 10, 11, 53, 57},
         {12, 13, 14, 15, 16, 17, 18, 19},
         {20, 21, 22, 23, 24, 25, 28, 29, 50},
@@ -54,6 +54,7 @@ class Effects {
     private final Random rnd = new Random();
     private Liquid liquid;
     private Water water;
+    private GlassRipple glass;
     private boolean shaderFailed;
     String shaderError;
 
@@ -147,6 +148,14 @@ class Effects {
             try {
                 if (water == null) water = new Water();
                 water.draw(c, x, y, R * 1.7f, t, fade, col(0), w, h);
+                return;
+            } catch (RuntimeException ex) { shaderFailed = true; shaderError = ex.toString(); }
+        }
+
+        if (id == 61 && !shaderFailed && Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated()) {
+            try {
+                if (glass == null) glass = new GlassRipple();
+                glass.draw(c, x, y, R * 1.35f, t, w, h);
                 return;
             } catch (RuntimeException ex) { shaderFailed = true; shaderError = ex.toString(); }
         }
@@ -451,6 +460,10 @@ class Effects {
             glow(c, 0, 0, R * 1.2f * e, col(0), fade * .25f);
             for (int i = 0; i < 9; i++) { float r = R * 1.6f * e - i * 17 * d; if (r <= 0) break; float a = fade * (1 - i / 9f);
                 stroke(col(0), a * .35f, 8); c.drawCircle(0, 0, r, p); stroke(0xFFFFFFFF, a * .75f, 1.6f); c.drawCircle(0, 0, r + 4 * d, p); }
+            break;
+        case 61: // موجة شفافة (بديل للأجهزة الأقدم)
+            for (int i = 0; i < 3; i++) { float k = out(t * 1.2f - i * .13f); if (k <= 0) continue; float r = R * (1.3f - i * .12f) * k, a = clamp((1 - t) / .5f) * (1 - i * .22f);
+                stroke(0xFF102040, a * .22f, 7); c.drawCircle(2.5f * d, 3 * d, r, p); stroke(0xFFFFFFFF, a * .7f, 3); c.drawCircle(0, 0, r, p); }
             break;
         default:
             ring(c, 0, 0, R * e, col(0), fade, 4);
