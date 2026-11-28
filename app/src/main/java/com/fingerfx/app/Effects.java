@@ -10,25 +10,39 @@ import java.util.Random;
  */
 class Effects {
     static final String[] NAMES = {
-        "سائل فوق صوتي", "سائل قوس قزح", "سائل الزئبق", "سائل الحمم", "قطرات سائلة", "موجة سائلة جانبية",
-        "تموجات الماء", "حلقة نيون", "حلقات مزدوجة", "رادار", "سونار متقطع", "نبض القلب",
-        "هالة ناعمة", "انفجار ضوئي", "أشعة شمس", "ليزر مروحي", "شعاع أفقي", "ضوء الحافة",
-        "حافة تلف الشاشة", "شفق قطبي", "شرارات", "ألعاب نارية", "غبار النجوم", "نجوم متلألئة",
-        "فقاعات", "قلوب", "ثلج", "مطر ضوئي", "يراعات", "قصاصات احتفال",
-        "برق", "بلازما", "كهرباء الحافة", "دوامة", "مجرة", "ثقب أسود",
-        "بوابة", "مذنبات", "ذرّة", "مدارات", "حمض نووي", "خلية نحل",
-        "مربعات رقمية", "مصفوفة نقطية", "مطر الشيفرة", "خلل رقمي", "موجة صوت", "معادل صوتي",
-        "أمواج جيبية", "بصمة مضيئة", "مثلثات متطايرة", "بتلات ورد", "زهرة متفتحة", "ماسة",
-        "لهب", "دخان ملون", "قزحية العين", "نجمة خماسية", "شبكة عصبية", "انكسار الزجاج"
+        "Ultrasonic Liquid", "Prism Liquid", "Mercury Liquid", "Lava Liquid", "Liquid Drops", "Side Wave",
+        "Water Ripples", "Neon Ring", "Spinning Arcs", "Radar", "Sonar Pulse", "Heartbeat",
+        "Soft Aura", "Light Burst", "Sun Rays", "Laser Fan", "Horizon Beam", "Edge Glow",
+        "Screen Border", "Aurora", "Sparks", "Fireworks", "Stardust", "Twinkle",
+        "Bubbles", "Hearts", "Snowfall", "Light Rain", "Fireflies", "Confetti",
+        "Lightning", "Plasma", "Edge Electric", "Vortex", "Galaxy", "Black Hole",
+        "Portal", "Comets", "Atom", "Orbits", "DNA Helix", "Honeycomb",
+        "Pixels", "Dot Matrix", "Code Rain", "Glitch", "Sound Wave", "Equalizer",
+        "Sine Waves", "Glowing Print", "Triangles", "Petals", "Blossom", "Diamond",
+        "Flames", "Color Smoke", "Iris", "Star Pulse", "Neural Net", "Cracked Glass",
     };
 
-    static final String[] COLOR_NAMES = {"سماوي", "بنفسجي", "ذهبي", "أخضر", "وردي", "أحمر", "أبيض", "قوس قزح"};
+    static final String[] CATEGORIES = {"Liquid", "Rings", "Light", "Particles", "Energy", "Space", "Digital", "Nature"};
+    static final int[][] CATEGORY_ITEMS = {
+        {0, 1, 2, 3, 4, 5},
+        {6, 7, 8, 9, 10, 11, 53, 57},
+        {12, 13, 14, 15, 16, 17, 18, 19},
+        {20, 21, 22, 23, 24, 25, 28, 29, 50},
+        {30, 31, 32, 46, 47, 48, 49},
+        {33, 34, 35, 36, 37, 38, 39},
+        {40, 41, 42, 43, 44, 45, 58, 59},
+        {26, 27, 51, 52, 54, 55, 56},
+    };
+
+    static final String[] COLOR_NAMES = {"Cyan", "Violet", "Gold", "Emerald", "Pink", "Red", "White", "Rainbow"};
     private static final int[][] PALETTES = {
         {0xFF33E0FF, 0xFF4A7BFF, 0xFFB5F5FF}, {0xFFB45CFF, 0xFF6A5CFF, 0xFFFF8AF3},
         {0xFFFFC83D, 0xFFFF8A1F, 0xFFFFF0B0}, {0xFF3DFF9A, 0xFF00C2A8, 0xFFD0FF70},
         {0xFFFF5CA8, 0xFFFF7BD5, 0xFFFFC2DD}, {0xFFFF3B3B, 0xFFFF7A00, 0xFFFFB199},
         {0xFFFFFFFF, 0xFFBFD4FF, 0xFFE8F0FF}, {0xFF33E0FF, 0xFFFF4FD8, 0xFFFFD23D}
     };
+
+    static int swatch(int i) { return PALETTES[i][0]; }
 
     private final int[] pal;
     private final boolean rainbow;
