@@ -2,6 +2,7 @@ package com.fingerfx.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -83,7 +84,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         boolean allowed = serviceAllowed();
-        boolean live = allowed && UnlockService.running;
+        boolean live = allowed && serviceRunning();
         statusDot.setBackground(round(live ? GOOD : BAD, 20, 0));
         statusTitle.setText(live ? "Service running" : allowed ? "Service stopped by the system" : "Service is off");
         statusSub.setText(live ? "Works with the app closed"
@@ -97,6 +98,14 @@ public class MainActivity extends Activity {
         long t = applied.lastUnlock();
         diagText.setText("Last unlock detected: " + (t == 0 ? "never" : DateFormat.format("MMM d, HH:mm:ss", t))
                 + "\nLast result: " + applied.lastMessage());
+    }
+
+    @SuppressWarnings("deprecation")   // still reports this app's own services, in any process
+    private boolean serviceRunning() {
+        ActivityManager am = getSystemService(ActivityManager.class);
+        for (ActivityManager.RunningServiceInfo info : am.getRunningServices(200))
+            if (UnlockService.class.getName().equals(info.service.getClassName())) return true;
+        return false;
     }
 
     private boolean serviceAllowed() {

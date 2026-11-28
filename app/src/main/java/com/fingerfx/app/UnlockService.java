@@ -19,9 +19,6 @@ public class UnlockService extends AccessibilityService {
     private WindowManager wm;
     private EffectView view;
     private boolean registered;
-    /** true only while the system really has the service running */
-    static boolean running;
-
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastPlay;
     private int polls;
@@ -63,7 +60,6 @@ public class UnlockService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        running = true;
         KeepAliveService.start(this);
         if (registered) return;
         IntentFilter f = new IntentFilter(Intent.ACTION_USER_PRESENT);
@@ -109,7 +105,6 @@ public class UnlockService extends AccessibilityService {
     }
 
     @Override public void onDestroy() {
-        running = false;
         handler.removeCallbacks(poll);
         stopService(new Intent(this, KeepAliveService.class));
         remove();
