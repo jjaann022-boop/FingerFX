@@ -3,6 +3,8 @@ package com.fingerfx.app;
 import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -318,6 +320,15 @@ public class MainActivity extends Activity {
         bg.addView(batteryButton, margins(-1, -2, 0, 10, 0, 10));
         diagText = label("", 12, MUTED, false);
         bg.addView(diagText);
+
+        TextView copy = outlined("Copy lock screen report");
+        copy.setOnClickListener(v -> {
+            getSystemService(ClipboardManager.class).setPrimaryClip(
+                    ClipData.newPlainText("FingerFX report", Build.MODEL + ", Android " + Build.VERSION.RELEASE
+                            + "\n" + applied.lastReport()));
+            Toast.makeText(this, "Report copied", Toast.LENGTH_SHORT).show();
+        });
+        bg.addView(copy, margins(-1, -2, 0, 10, 0, 0));
 
         scroll.addView(page);
         return scroll;

@@ -20,11 +20,12 @@ class Effects {
         "Pixels", "Dot Matrix", "Code Rain", "Glitch", "Sound Wave", "Equalizer",
         "Sine Waves", "Glowing Print", "Triangles", "Petals", "Blossom", "Diamond",
         "Flames", "Color Smoke", "Iris", "Star Pulse", "Neural Net", "Cracked Glass",
+        "Water Waves",
     };
 
     static final String[] CATEGORIES = {"Liquid", "Rings", "Light", "Particles", "Energy", "Space", "Digital", "Nature"};
     static final int[][] CATEGORY_ITEMS = {
-        {0, 1, 2, 3, 4, 5},
+        {60, 0, 1, 2, 3, 4, 5},
         {6, 7, 8, 9, 10, 11, 53, 57},
         {12, 13, 14, 15, 16, 17, 18, 19},
         {20, 21, 22, 23, 24, 25, 28, 29, 50},
@@ -52,7 +53,9 @@ class Effects {
     private final RectF rect = new RectF();
     private final Random rnd = new Random();
     private Liquid liquid;
+    private Water water;
     private boolean shaderFailed;
+    String shaderError;
 
     Effects(int color, float density) {
         int i = Math.max(0, Math.min(color, PALETTES.length - 1));
@@ -140,6 +143,14 @@ class Effects {
         float R = 190 * d;
         float longSide = Math.max(w, h);
 
+        if (id == 60 && !shaderFailed && Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated()) {
+            try {
+                if (water == null) water = new Water();
+                water.draw(c, x, y, R * 1.7f, t, fade, col(0), w, h);
+                return;
+            } catch (RuntimeException ex) { shaderFailed = true; shaderError = ex.toString(); }
+        }
+
         // السوائل بمظلل AGSL على أندرويد 13 وأحدث
         if (id <= 3 && !shaderFailed) {
             if (Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated()) {
@@ -149,7 +160,7 @@ class Effects {
                 int b = id == 2 ? 0xFF66788F : id == 3 ? 0xFFFFC400 : col(1);
                 liquid.draw(c, x, y, R * 1.6f, t, fade, a, b, id == 1, w, h);
                 return;
-                } catch (RuntimeException ex) { shaderFailed = true; }
+                } catch (RuntimeException ex) { shaderFailed = true; shaderError = ex.toString(); }
             }
         }
 
@@ -436,6 +447,11 @@ class Effects {
             for (int ringN = 1; ringN <= 5; ringN++) for (int i = 0; i < 12; i++) { float r = ringN * 45 * d * (.85f + rnd.nextFloat() * .3f); if (r > reach) continue;
                 stroke(col(0), fade * .75f, 1.2f); line(c, cos(ang[i]) * r, sin(ang[i]) * r, cos(ang[i + 1]) * r, sin(ang[i + 1]) * r); }
             glow(c, 0, 0, 55 * d, 0xFFFFFFFF, fade * (1 - t)); } break;
+        case 60: // أمواج ماء (بديل للأجهزة الأقدم)
+            glow(c, 0, 0, R * 1.2f * e, col(0), fade * .25f);
+            for (int i = 0; i < 9; i++) { float r = R * 1.6f * e - i * 17 * d; if (r <= 0) break; float a = fade * (1 - i / 9f);
+                stroke(col(0), a * .35f, 8); c.drawCircle(0, 0, r, p); stroke(0xFFFFFFFF, a * .75f, 1.6f); c.drawCircle(0, 0, r + 4 * d, p); }
+            break;
         default:
             ring(c, 0, 0, R * e, col(0), fade, 4);
         }

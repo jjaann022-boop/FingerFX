@@ -44,6 +44,7 @@ public class UnlockService extends AccessibilityService {
         Prefs p = new Prefs(this);
         p.unlockSeen();
         boolean typed = credentials.seen, readable = credentials.readable;
+        if (p.fingerprintOnly()) p.report(credentials.report());
         credentials.reset();
         if (p.fingerprintOnly()) {
             if (typed) { p.log("Skipped: PIN/pattern screen was shown"); return; }
@@ -136,6 +137,11 @@ public class UnlockService extends AccessibilityService {
         super.onDestroy();
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) { }
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED && e.isPassword()
+                && "com.android.systemui".contentEquals(String.valueOf(e.getPackageName()))
+                && getSystemService(KeyguardManager.class).isKeyguardLocked()
+                && new Prefs(this).fingerprintOnly()) credentials.typed();
+    }
     @Override public void onInterrupt() { }
 }

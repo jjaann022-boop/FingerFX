@@ -49,6 +49,9 @@ class Prefs {
     void crash(String why) { diag().put("crash", why); }
     String lastCrash()     { return diag().get("crash", "none"); }
 
+    void report(String r)  { diag().put("report", r); }
+    String lastReport()    { return diag().get("report", "empty. Turn on Fingerprint only, Apply, then unlock with your PIN."); }
+
     int pickEffect() { return random() ? new Random().nextInt(Effects.NAMES.length) : effect(); }
 
     void vibrate(Context c) {

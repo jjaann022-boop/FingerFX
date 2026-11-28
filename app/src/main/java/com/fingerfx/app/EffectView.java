@@ -54,5 +54,6 @@ class EffectView extends View {
         try { fx.draw(c, id, t, x, y, angle, w, h); }
         catch (RuntimeException e) { prefs.crash("Effect " + (id + 1) + ": " + e); }
         finally { c.restoreToCount(saved); }
+        if (fx.shaderError != null) { prefs.crash("Shader: " + fx.shaderError); fx.shaderError = null; }
     }
 }
